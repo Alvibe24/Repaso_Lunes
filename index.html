@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repaso para el Examen - Julia</title>
+    <style>
+        :root {
+            --primary: #4A90E2; /* Azul amable */
+            --primary-hover: #357ABD;
+            --secondary: #F39C12; /* Naranja acento */
+            --bg: #F4F7F6;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+            --correct: #27AE60;
+            --correct-bg: #EAFDF1;
+            --incorrect: #E74C3C;
+            --incorrect-bg: #FDEDEC;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        h1 { color: var(--primary); margin-bottom: 5px; }
+        .subtitle { color: #7f8c8d; font-size: 1.1rem; margin-bottom: 25px; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #ecf0f1;
+        }
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct);
+            color: var(--correct);
+            font-weight: bold;
+        }
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg);
+            border-color: var(--incorrect);
+            color: var(--incorrect);
+            font-weight: bold;
+        }
+        .option-btn:disabled { cursor: default; }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1.05rem;
+            display: none;
+            line-height: 1.5;
+        }
+        .feedback-box.correct {
+            background-color: var(--correct-bg);
+            border-left: 5px solid var(--correct);
+            color: #1e8449;
+        }
+        .feedback-box.incorrect {
+            background-color: var(--incorrect-bg);
+            border-left: 5px solid var(--incorrect);
+            color: #c0392b;
+        }
+
+        .next-container { margin-top: 20px; text-align: right; display: none; }
+        
+        /* Formateo de fracciones para que se vean bien */
+        .frac {
+            display: inline-block;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 1.1em;
+            margin: 0 4px;
+        }
+        .frac span { display: block; padding: 0 2px; }
+        .frac span.top { border-bottom: 2px solid var(--text); }
+        .frac span.bottom { }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="welcome-screen" class="screen active">
+            <h1>¡Repaso Final para el Examen!</h1>
+            <div class="subtitle">Áreas, Perímetros, Decimales y Fracciones</div>
+            <p style="font-size: 1.1rem; margin-bottom: 30px;">Tómate tu tiempo, lee con cuidado cada pregunta y revisa las explicaciones. ¡Tú puedes, Julia!</p>
+            <button class="btn" onclick="startExam()">Comenzar Práctica</button>
+        </div>
+
+        <div id="exam-screen" class="screen">
+            <div class="header">
+                <span id="progress-text">Pregunta 1 de 20</span>
+                <span>Puntos: <span id="score-display">0</span></span>
+            </div>
+            
+            <div class="question-text" id="question-text"></div>
+            
+            <div class="options-grid" id="options-grid"></div>
+            
+            <div class="feedback-box" id="feedback-box"></div>
+            
+            <div class="next-container" id="next-container">
+                <button class="btn" id="next-btn" onclick="nextQuestion()">Siguiente Pregunta</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h1 style="font-size: 3rem; margin-bottom: 10px;">¡Terminaste!</h1>
+            <div style="font-size: 4rem; margin: 20px 0;" id="final-score"></div>
+            <p id="motivational-message" style="font-size: 1.2rem; margin-bottom: 30px;"></p>
+            <button class="btn" onclick="location.reload()">Practicar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // --- EL CÍRCULO (Enfoque principal) ---
+            {
+                q: "Si el RADIO de un círculo mide 5 cm, ¿cuánto mide su DIÁMETRO?",
+                options: ["5 cm", "10 cm", "2.5 cm", "20 cm"],
+                answer: 1,
+                feedback: "El diámetro es la línea que cruza todo el círculo, por lo que siempre mide el DOBLE del radio. Si el radio es 5, el diámetro es 5 + 5 = 10 cm."
+            },
+            {
+                q: "El diámetro de un plato circular es de 12 cm. ¿Cuánto mide su radio?",
+                options: ["24 cm", "12 cm", "6 cm", "36 cm"],
+                answer: 2,
+                feedback: "El radio abarca desde el centro a la orilla, así que siempre es la MITAD del diámetro. La mitad de 12 es 6 cm."
+            },
+            {
+                q: "¿Cuál es la fórmula correcta para calcular el PERÍMETRO (la circunferencia) de un círculo?",
+                options: ["Pi × radio × radio", "Lado + Lado + Lado", "Pi × diámetro", "Base × altura"],
+                answer: 2,
+                feedback: "Para sacar la orilla (perímetro) del círculo, la fórmula es Pi (3.14) multiplicado por el diámetro (π × d)."
+            },
+            {
+                q: "¿Cuál es la fórmula correcta para calcular el ÁREA (lo de adentro) de un círculo?",
+                options: ["Pi × radio × radio (π × r²)", "Pi × diámetro", "Base × altura ÷ 2", "Diagonal mayor × diagonal menor"],
+                answer: 0,
+                feedback: "Para calcular la superficie (área) necesitamos el radio. La fórmula es Pi multiplicado por el radio al cuadrado (r × r)."
+            },
+            {
+                q: "Si un círculo tiene un diámetro de 10 m, ¿cuál es su perímetro? (Usa Pi = 3.14)",
+                options: ["31.4 m", "314 m", "15.7 m", "62.8 m"],
+                answer: 0,
+                feedback: "Fórmula del perímetro: Pi × diámetro. Multiplicamos 3.14 × 10. Al multiplicar por 10, solo recorremos el punto un lugar a la derecha: 31.4 m."
+            },
+            {
+                q: "Si un círculo tiene un RADIO de 2 cm, ¿cuál es su ÁREA? (Usa Pi = 3.14)",
+                options: ["12.56 cm²", "6.28 cm²", "3.14 cm²", "25.12 cm²"],
+                answer: 0,
+                feedback: "Fórmula del área: Pi × r × r. Multiplicamos 3.14 × 2 × 2. Es decir, 3.14 × 4 = 12.56 cm²."
+            },
+
+            // --- COMPARACIÓN DE DECIMALES (Mosquitos) ---
+            {
+                q: "En el laboratorio pesaron dos mosquitos. El mosquito A pesa 4.979 mg y el mosquito B pesa 5.009 mg. ¿Qué símbolo debes poner entre ellos: 4.979 ___ 5.009?",
+                options: ["< (menor que)", "> (mayor que)", "= (igual a)", "No se pueden comparar"],
+                answer: 0,
+                feedback: "Miramos los enteros primero: 4 es menor que 5. Por lo tanto, 4.979 es menor que (<) 5.009."
+            },
+            {
+                q: "Compara estas dos cantidades: 17.339 ___ 17.360",
+                options: ["> (mayor que)", "< (menor que)", "= (igual a)"],
+                answer: 1,
+                feedback: "Los enteros son iguales (17). Al comparar los decimales posición por posición, el 3 de los décimos es igual, pero en los centésimos el 3 es menor que el 6. Por eso 17.339 < 17.360."
+            },
+            {
+                q: "Compara estas dos cantidades: 365.99 ___ 365.100",
+                options: ["< (menor que)", "> (mayor que)", "= (igual a)"],
+                answer: 1,
+                feedback: "¡Ojo aquí! Aunque 100 parezca más grande que 99, estamos en decimales. 365.99 equivale a 365.990. Comparando los décimos, 9 es mayor que 1. Así que 365.99 > 365.100."
+            },
+            {
+                q: "Compara estas dos cantidades: 5.201 ___ 5.770",
+                options: ["< (menor que)", "> (mayor que)", "= (igual a)"],
+                answer: 0,
+                feedback: "Ambos empiezan con 5 enteros. Miramos los décimos: el 2 es menor que el 7. Por lo tanto, 5.201 < 5.770."
+            },
+            {
+                q: "¿Qué número decimal está ubicado exactamente a la mitad entre 38.1 y 38.2?",
+                options: ["38.3", "38.15", "38.12", "38.11"],
+                answer: 1,
+                feedback: "Si agregamos un cero, los números se ven como 38.10 y 38.20. El número que está justo a la mitad del 10 y el 20 es el 15. La respuesta es 38.15."
+            },
+
+            // --- FRACCIONES (Suma con diferente denominador) ---
+            {
+                q: "Para sumar 1/10 + 2/8, primero debemos sacar el Mínimo Común Múltiplo (mcm) de los denominadores 10 y 8. ¿Cuál es ese mcm?",
+                options: ["80", "18", "40", "20"],
+                answer: 2,
+                feedback: "Descomponiendo 10 y 8 en números primos (mitades, quintas...), llegamos a que su mínimo común múltiplo es 40. ¡Es el número más pequeño en el que coinciden sus tablas de multiplicar!"
+            },
+            {
+                q: "Suma las siguientes fracciones usando el mcm 40:  (1/10) + (2/8) = ?",
+                options: ["3/18", "14/40 (que es 7/20)", "12/40", "3/40"],
+                answer: 1,
+                feedback: "Convertimos: 1/10 = 4/40. Luego 2/8 = 10/40. Sumamos los numeradores: 4 + 10 = 14/40. Si le sacamos la mitad a ambos, queda 7/20."
+            },
+            {
+                q: "Vamos a sumar 1/2 + 1/4. ¿Cuál es el denominador común más pequeño que podemos usar?",
+                options: ["6", "8", "4", "2"],
+                answer: 2,
+                feedback: "El mcm de 2 y 4 es 4. No hace falta multiplicar 2×4=8, porque el 4 ya está en la tabla del 2."
+            },
+            {
+                q: "Resuelve: 1/2 + 1/4",
+                options: ["2/6", "3/4", "3/8", "1/6"],
+                answer: 1,
+                feedback: "Usando el mcm que es 4: convertimos 1/2 a 2/4. Luego sumamos 2/4 + 1/4 = 3/4."
+            },
+
+            // --- REPASO ÁREAS Y PERÍMETROS GENERALES ---
+            {
+                q: "Para sacar el área de un TRIÁNGULO, la fórmula es (base × altura) dividida entre...",
+                options: ["3", "4", "2", "Nada, no se divide"],
+                answer: 2,
+                feedback: "El área del triángulo siempre se divide entre 2, porque un triángulo es exactamente la mitad de un rectángulo o romboide."
+            },
+            {
+                q: "¿Cómo se calcula el PERÍMETRO de un pentágono regular (5 lados iguales)?",
+                options: ["Lado × 5", "Base × altura", "Lado × Lado", "Pi × diámetro"],
+                answer: 0,
+                feedback: "El perímetro es sumar todos los lados del contorno. Como el pentágono tiene 5 lados iguales, simplemente multiplicamos la medida de un lado por 5."
+            },
+            {
+                q: "Un rectángulo tiene 8 cm de base y 4 cm de altura. ¿Cuál es su PERÍMETRO?",
+                options: ["32 cm", "24 cm", "12 cm", "64 cm"],
+                answer: 1,
+                feedback: "Perímetro es la suma del contorno: 8 + 8 + 4 + 4 = 24 cm."
+            },
+            {
+                q: "Un rectángulo tiene 8 cm de base y 4 cm de altura. ¿Cuál es su ÁREA?",
+                options: ["32 cm²", "24 cm²", "12 cm²", "16 cm²"],
+                answer: 0,
+                feedback: "Área es la parte de adentro. Fórmula: base × altura. Multiplicamos 8 × 4 = 32 cm²."
+            },
+            {
+                q: "¿Cuál es la fórmula para calcular el área de un TRAPECIO?",
+                options: ["(Base mayor + base menor) × altura ÷ 2", "(Diagonal mayor × diagonal menor) ÷ 2", "Base × altura", "Pi × r²"],
+                answer: 0,
+                feedback: "Primero sumamos las dos bases (B+b), el resultado lo multiplicamos por la altura (h) y finalmente lo dividimos entre 2."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let answered = false;
+
+        function startExam() {
+            document.getElementById('welcome-screen').classList.remove('active');
+            document.getElementById('exam-screen').classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQ];
+            
+            document.getElementById('progress-text').innerText = `Pregunta ${currentQ + 1} de ${questions.length}`;
+            document.getElementById('score-display').innerText = score;
+            document.getElementById('question-text').innerHTML = q.q;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('feedback-box').style.display = 'none';
+            document.getElementById('next-container').style.display = 'none';
+        }
+
+        function checkAnswer(selectedIndex, btn) {
+            if (answered) return;
+            answered = true;
+            
+            const q = questions[currentQ];
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            allBtns.forEach(b => b.disabled = true);
+            
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.style.display = 'block';
+
+            if (selectedIndex === q.answer) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('score-display').innerText = score;
+                feedbackBox.className = 'feedback-box correct';
+                feedbackBox.innerHTML = `<strong>¡Correcto!</strong><br><br>${q.feedback}`;
+            } else {
+                btn.classList.add('incorrect');
+                allBtns[q.answer].classList.add('correct');
+                feedbackBox.className = 'feedback-box incorrect';
+                feedbackBox.innerHTML = `<strong>Respuesta incorrecta.</strong><br><br><em>Explicación paso a paso:</em><br>${q.feedback}`;
+            }
+
+            document.getElementById('next-container').style.display = 'block';
+            
+            if (currentQ === questions.length - 1) {
+                document.getElementById('next-btn').innerText = 'Ver Calificación Final';
+            }
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('exam-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+            
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+            
+            const msg = document.getElementById('motivational-message');
+            if (score === questions.length) {
+                msg.innerText = "¡Excelente! Has dominado todos los temas, estás más que lista para el examen del lunes.";
+            } else if (score >= 15) {
+                msg.innerText = "¡Muy buen trabajo! Tienes una base súper sólida, repasa solo los detalles en los que dudaste.";
+            } else {
+                msg.innerText = "El esfuerzo es lo que cuenta. Sigue practicando las explicaciones paso a paso, verás cómo lo logras.";
+            }
+        }
+    </script>
+</body>
+</html>
